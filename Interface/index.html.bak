@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ciphra Aurel</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+
+<body>
+    <main id="aurel">
+
+        <!-- PANTALLA 1: IDLE -->
+        <section id="idle-screen" class="screen active">
+
+            <div class="clock-group">
+                <div class="clock">
+                    <span id="idle-hours" class="digits">00</span>
+
+                    <span class="colon">
+                        <i></i>
+                        <i></i>
+                    </span>
+
+                    <span id="idle-minutes" class="digits">00</span>
+                </div>
+
+                <div id="idle-date" class="date"></div>
+            </div>
+
+        </section>
+
+
+        <!-- PANTALLA 2: LISTENING -->
+        <section id="listening-screen" class="screen">
+
+            <div id="left-visualizer" class="visualizer left"></div>
+
+            <div class="clock-group">
+                <div class="clock">
+                    <span id="listening-hours" class="digits">00</span>
+
+                    <span class="colon">
+                        <i></i>
+                        <i></i>
+                    </span>
+
+                    <span id="listening-minutes" class="digits">00</span>
+                </div>
+
+                <div id="listening-date" class="date"></div>
+            </div>
+
+            <div id="right-visualizer" class="visualizer right"></div>
+
+        </section>
+
+
+        <!-- PANTALLA 3: PROCESSING -->
+        <section id="processing-screen" class="screen">
+            <div class="status-text">PROCESANDO</div>
+        </section>
+
+
+        <!-- PANTALLA 4: DASHBOARD -->
+        <section id="dashboard-screen" class="screen">
+            <div id="dashboard-grid"></div>
+        </section>
+
+    </main>
+
+    <script src="js/app.js"></script>
+</body>
+
+</html>

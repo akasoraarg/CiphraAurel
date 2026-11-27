@@ -1,0 +1,235 @@
+
+/* =====================================
+   CIPHRA AUREL — INTERFACE ENGINE
+===================================== */
+
+const Aurel = {
+
+    state: "idle",
+
+    screens: {
+        idle: "idle-screen",
+        listening: "listening-screen",
+        processing: "processing-screen",
+        dashboard: "dashboard-screen"
+    },
+
+    setState(newState) {
+
+        const screenId = this.screens[newState];
+
+        if (!screenId) {
+            console.error("Estado desconocido:", newState);
+            return;
+        }
+
+        const target = document.getElementById(screenId);
+
+        if (!target) {
+            console.error("No se encontró la pantalla:", screenId);
+            return;
+        }
+
+        document.querySelectorAll(".screen").forEach(screen => {
+            screen.classList.remove("active");
+        });
+
+        target.classList.add("active");
+
+        this.state = newState;
+
+        console.log("Aurel state:", newState);
+    }
+};
+
+
+/* =====================================
+   CLOCK ENGINE
+===================================== */
+
+const ClockEngine = {
+
+    renderDigits(id, value) {
+
+        const element = document.getElementById(id);
+
+        if (!element) return;
+
+        const digits = [...value].map(number => {
+
+            const digit = document.createElement("span");
+
+            digit.className = "digit";
+            digit.textContent = number;
+
+            return digit;
+        });
+
+        element.replaceChildren(...digits);
+    },
+
+    update() {
+
+        const now = new Date();
+
+        const hours = String(now.getHours()).padStart(2, "0");
+        const minutes = String(now.getMinutes()).padStart(2, "0");
+
+        const date = now.toLocaleDateString("es-AR", {
+            weekday: "short",
+            day: "numeric",
+            month: "long",
+            year: "numeric"
+        }).replace(/\./g, "").toUpperCase();
+
+        this.renderDigits("idle-hours", hours);
+        this.renderDigits("idle-minutes", minutes);
+
+        this.renderDigits("listening-hours", hours);
+        this.renderDigits("listening-minutes", minutes);
+
+        const idleDate = document.getElementById("idle-date");
+        const listeningDate = document.getElementById("listening-date");
+
+        if (idleDate) idleDate.textContent = date;
+        if (listeningDate) listeningDate.textContent = date;
+    },
+
+    start() {
+
+        this.update();
+
+        setInterval(() => {
+            this.update();
+        }, 1000);
+    }
+};
+
+
+/* =====================================
+   VISUALIZER ENGINE
+===================================== */
+
+const VisualizerEngine = {
+
+    leftPattern: [
+        3, 5, 2, 4, 6,
+        2, 4, 3, 5, 1,
+        6, 3, 4, 2, 5,
+        3, 1, 6, 4, 2,
+        5, 3, 4, 2, 3
+    ],
+
+    rightPattern: [
+        4, 2, 5, 3, 1,
+        6, 4, 2, 5, 3,
+        2, 6, 3, 4, 1,
+        5, 2, 4, 6, 3,
+        2, 5, 3, 4, 2
+    ],
+
+    create(containerId, pattern, missingPoints = []) {
+
+        const container = document.getElementById(containerId);
+
+        if (!container) {
+            console.error("No existe el visualizador:", containerId);
+            return;
+        }
+
+        container.replaceChildren();
+
+        pattern.forEach((length, rowIndex) => {
+
+            const row = document.createElement("div");
+
+            row.className = "visualizer-row";
+
+            for (let column = 0; column < length; column++) {
+
+                const isMissing = missingPoints.some(point =>
+                    point.row === rowIndex &&
+                    point.column === column
+                );
+
+                if (isMissing) continue;
+
+                const dot = document.createElement("span");
+
+                dot.className = "dot";
+
+                row.appendChild(dot);
+            }
+
+            container.appendChild(row);
+        });
+
+        console.log(
+            containerId,
+            "generado:",
+            container.children.length,
+            "filas"
+        );
+    },
+
+    start() {
+
+        this.create("left-visualizer", this.leftPattern, [
+            { row: 3, column: 1 },
+            { row: 10, column: 2 },
+            { row: 17, column: 1 }
+        ]);
+
+        this.create("right-visualizer", this.rightPattern, [
+            { row: 5, column: 1 },
+            { row: 12, column: 2 },
+            { row: 20, column: 1 }
+        ]);
+    }
+};
+
+
+/* =====================================
+   DEVELOPMENT CONTROLS
+===================================== */
+
+document.addEventListener("keydown", event => {
+
+    if (event.repeat) return;
+
+    switch (event.key.toLowerCase()) {
+
+        case "l":
+            Aurel.setState("listening");
+            break;
+
+        case "i":
+            Aurel.setState("idle");
+            break;
+
+        case "d":
+            Aurel.setState("dashboard");
+            break;
+
+        case "p":
+            Aurel.setState("processing");
+            break;
+    }
+});
+
+
+/* =====================================
+   INITIALIZATION
+===================================== */
+
+ClockEngine.start();
+
+VisualizerEngine.start();
+
+Aurel.setState("idle");
+
+window.Aurel = Aurel;
+window.ClockEngine = ClockEngine;
+window.VisualizerEngine = VisualizerEngine;
+
+console.log("Ciphra Aurel initialized.");

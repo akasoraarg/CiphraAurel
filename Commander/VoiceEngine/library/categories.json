@@ -1,0 +1,23 @@
+{
+    "activation": {
+        "mode": "static"
+    },
+    "confirmations": {
+        "mode": "static"
+    },
+    "task_started": {
+        "mode": "static"
+    },
+    "task_completed": {
+        "mode": "hybrid"
+    },
+    "errors": {
+        "mode": "hybrid"
+    },
+    "farewell": {
+        "mode": "static"
+    },
+    "briefing": {
+        "mode": "dynamic"
+    }
+}

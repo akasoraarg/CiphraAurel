@@ -1,0 +1,525 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <title>Aurel — Commander</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&display=swap" rel="stylesheet">
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        html,
+        body {
+            width: 100%;
+            height: 100%;
+            margin: 0;
+            overflow: hidden;
+            background: #000;
+        }
+
+        body {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        #fit {
+            position: fixed;
+            inset: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            background: #000;
+        }
+
+        #stage {
+            position: relative;
+            flex: 0 0 auto;
+            width: 800px;
+            height: 480px;
+            overflow: hidden;
+            background: #000;
+
+            --digit: #fff;
+            --colon: #cdbd4b;
+            --date: #fff;
+        }
+
+        #stage.listening {
+            --digit: #858585;
+            --colon: #7b6c24;
+            --date: #808080;
+        }
+
+        #group {
+            position: absolute;
+            inset: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 41px;
+        }
+
+        .clock {
+            display: flex;
+            align-items: center;
+        }
+
+        .digits {
+            display: flex;
+            gap: 30px;
+        }
+
+        .seg {
+            fill: var(--digit);
+            opacity: 0;
+            transition: fill .4s;
+        }
+
+        .seg.on {
+            opacity: 1;
+        }
+
+        .colon {
+            position: relative;
+            width: 61px;
+            height: 150px;
+        }
+
+        .colon i {
+            position: absolute;
+            left: 50%;
+            width: 18px;
+            height: 18px;
+            margin-left: -9px;
+            border-radius: 50%;
+            background: var(--colon);
+            transition: background .4s;
+        }
+
+        .colon i:nth-child(1) {
+            top: calc(50% - 38.5px);
+        }
+
+        .colon i:nth-child(2) {
+            top: calc(50% + 20.5px);
+        }
+
+        .date {
+            font-family: 'Share Tech Mono', ui-monospace, monospace;
+            font-size: 23px;
+            letter-spacing: .18em;
+            color: var(--date);
+            white-space: nowrap;
+            transition: color .4s;
+        }
+
+        #viz {
+            position: absolute;
+            inset: 0;
+            width: 800px;
+            height: 480px;
+            pointer-events: none;
+        }
+    </style>
+</head>
+
+<body>
+    <div id="fit">
+        <div id="stage">
+            <div id="group">
+                <div class="clock">
+                    <div class="digits" id="hh"></div>
+                    <div class="colon"><i></i><i></i></div>
+                    <div class="digits" id="mm"></div>
+                </div>
+                <div class="date" id="date"></div>
+            </div>
+
+            <canvas id="viz"></canvas>
+        </div>
+    </div>
+
+    <script>
+        (() => {
+            const W = 800;
+            const H = 480;
+
+            /* ---------- Dígitos de 7 segmentos ---------- */
+
+            const NS = 'http://www.w3.org/2000/svg';
+            const T = 16;
+            const DW = 91;
+            const DH = 150;
+            const GAP = 2.5;
+
+            const hx = (x, y, l) => [
+                [x, y + T / 2],
+                [x + T / 2, y],
+                [x + l - T / 2, y],
+                [x + l, y + T / 2],
+                [x + l - T / 2, y + T],
+                [x + T / 2, y + T]
+            ];
+
+            const vx = (x, y, l) => [
+                [x + T / 2, y],
+                [x + T, y + T / 2],
+                [x + T, y + l - T / 2],
+                [x + T / 2, y + l],
+                [x, y + l - T / 2],
+                [x, y + T / 2]
+            ];
+
+            const HL = DW - 2 * (T + GAP);
+
+            const SEGS = [
+                hx(T + GAP, 0, HL),
+                vx(DW - T, 2, 69),
+                vx(DW - T, 79, 69),
+                hx(T + GAP, DH - T, HL),
+                vx(0, 79, 69),
+                vx(0, 2, 69),
+                hx(T + GAP, DH / 2 - T / 2, HL)
+            ];
+
+            const MAP = [
+                'abcdef',
+                'bc',
+                'abdeg',
+                'abcdg',
+                'bcfg',
+                'acdfg',
+                'acdefg',
+                'abc',
+                'abcdefg',
+                'abcdfg'
+            ];
+
+            function makeDigit() {
+                const svg = document.createElementNS(NS, 'svg');
+
+                svg.setAttribute('viewBox', `0 0 ${DW} ${DH}`);
+                svg.setAttribute('width', DW);
+                svg.setAttribute('height', DH);
+
+                SEGS.forEach(pts => {
+                    const polygon = document.createElementNS(NS, 'polygon');
+
+                    polygon.setAttribute(
+                        'points',
+                        pts.map(p => p.join(',')).join(' ')
+                    );
+
+                    polygon.setAttribute('class', 'seg');
+                    svg.appendChild(polygon);
+                });
+
+                return svg;
+            }
+
+            function setDigit(svg, n) {
+                const lit = MAP[n];
+
+                svg.querySelectorAll('.seg').forEach((el, i) => {
+                    el.classList.toggle(
+                        'on',
+                        lit.includes('abcdefg'[i])
+                    );
+                });
+            }
+
+            const digits = [];
+
+            ['hh', 'mm'].forEach(id => {
+                const container = document.getElementById(id);
+
+                for (let i = 0; i < 2; i++) {
+                    const digit = makeDigit();
+                    container.appendChild(digit);
+                    digits.push(digit);
+                }
+            });
+
+            /* ---------- Reloj y fecha ---------- */
+
+            const DAYS = [
+                'DOM', 'LUN', 'MAR', 'MIÉ',
+                'JUE', 'VIE', 'SÁB'
+            ];
+
+            const MONTHS = [
+                'ENERO', 'FEBRERO', 'MARZO', 'ABRIL',
+                'MAYO', 'JUNIO', 'JULIO', 'AGOSTO',
+                'SEPTIEMBRE', 'OCTUBRE', 'NOVIEMBRE', 'DICIEMBRE'
+            ];
+
+            const dateEl = document.getElementById('date');
+
+            function tick() {
+                const d = new Date();
+
+                const hhmm =
+                    String(d.getHours()).padStart(2, '0') +
+                    String(d.getMinutes()).padStart(2, '0');
+
+                [...hhmm].forEach((c, i) => {
+                    setDigit(digits[i], Number(c));
+                });
+
+                dateEl.textContent =
+                    `${DAYS[d.getDay()]}, ${d.getDate()} DE ${MONTHS[d.getMonth()]} DE ${d.getFullYear()}`;
+            }
+
+            tick();
+            setInterval(tick, 1000);
+
+            /* ---------- Estado y micrófono ---------- */
+
+            const stage = document.getElementById('stage');
+
+            let listening = false;
+            let analyser = null;
+            let frequencyData = null;
+            let micStream = null;
+            let audioContext = null;
+            let micRequested = false;
+
+            async function startMic() {
+                if (micRequested || analyser) return;
+
+                micRequested = true;
+
+                try {
+                    if (!navigator.mediaDevices?.getUserMedia) {
+                        throw new Error('Micrófono no disponible en este entorno');
+                    }
+
+                    micStream = await navigator.mediaDevices.getUserMedia({
+                        audio: {
+                            echoCancellation: false,
+                            noiseSuppression: false,
+                            autoGainControl: false
+                        }
+                    });
+
+                    audioContext = new (
+                        window.AudioContext || window.webkitAudioContext
+                    )();
+
+                    if (audioContext.state === 'suspended') {
+                        await audioContext.resume();
+                    }
+
+                    analyser = audioContext.createAnalyser();
+                    analyser.fftSize = 256;
+                    analyser.smoothingTimeConstant = 0.72;
+
+                    const source = audioContext.createMediaStreamSource(micStream);
+                    source.connect(analyser);
+
+                    frequencyData = new Uint8Array(
+                        analyser.frequencyBinCount
+                    );
+
+                    console.info('Aurel: micrófono conectado.');
+
+                } catch (error) {
+                    console.warn('Aurel: no se pudo acceder al micrófono.', error);
+
+                    micRequested = false;
+                    analyser = null;
+                    frequencyData = null;
+
+                    if (micStream) {
+                        micStream.getTracks().forEach(track => track.stop());
+                        micStream = null;
+                    }
+
+                    if (audioContext) {
+                        await audioContext.close().catch(() => { });
+                        audioContext = null;
+                    }
+                }
+            }
+
+            function setState(value) {
+                listening = value;
+
+                stage.classList.toggle('listening', listening);
+
+                if (listening) {
+                    startMic();
+                }
+            }
+
+            addEventListener('keydown', e => {
+                if (
+                    e.code === 'Space' &&
+                    !['INPUT', 'TEXTAREA'].includes(e.target.tagName)
+                ) {
+                    e.preventDefault();
+                    setState(!listening);
+                }
+            });
+
+            /* ---------- Visualizador ---------- */
+
+            const ROWS = 25;
+            const MAX_DOTS = 6;
+            const DOT_D = 8;
+            const COL_PITCH = 14;
+            const EDGE = 15;
+            const MARGIN_Y = 20;
+            const COLOR = '#FFD84A';
+
+            const rowPitch = (H - 2 * MARGIN_Y) / (ROWS - 1);
+
+            const canvas = document.getElementById('viz');
+            const ctx = canvas.getContext('2d');
+
+            const SCALE = 2;
+
+            canvas.width = W * SCALE;
+            canvas.height = H * SCALE;
+
+            ctx.scale(SCALE, SCALE);
+
+            const cur = Array(ROWS * 2).fill(0.3);
+            const tgt = Array(ROWS * 2).fill(0.3);
+            const nextAt = Array(ROWS * 2).fill(0);
+
+            let level = 0;
+            let levelTgt = 0;
+            let levelNext = 0;
+            let alpha = 0;
+
+            /* ---------- Lectura del audio ---------- */
+
+            function values(now) {
+                const out = new Array(ROWS * 2);
+
+                /* Micrófono real */
+                if (analyser && frequencyData) {
+                    analyser.getByteFrequencyData(frequencyData);
+
+                    for (let r = 0; r < ROWS; r++) {
+                        const leftBin = 1 + r;
+                        const rightBin = 1 + (ROWS - 1 - r);
+
+                        out[r] = Math.min(
+                            1,
+                            frequencyData[leftBin] / 255 * 1.8
+                        );
+
+                        out[ROWS + r] = Math.min(
+                            1,
+                            frequencyData[rightBin] / 255 * 1.8
+                        );
+                    }
+
+                    return out;
+                }
+
+                /* Simulación si el micrófono no está disponible */
+                if (now > levelNext) {
+                    levelTgt = Math.random() < 0.2
+                        ? 0.1
+                        : 0.45 + Math.random() * 0.55;
+
+                    levelNext = now + 120 + Math.random() * 220;
+                }
+
+                level += (levelTgt - level) * 0.15;
+
+                for (let i = 0; i < ROWS * 2; i++) {
+                    if (now > nextAt[i]) {
+                        tgt[i] = Math.random();
+                        nextAt[i] = now + 80 + Math.random() * 160;
+                    }
+
+                    cur[i] += (tgt[i] - cur[i]) * 0.25;
+
+                    out[i] = level * (0.3 + 0.7 * cur[i]);
+                }
+
+                return out;
+            }
+
+            /* ---------- Renderizado ---------- */
+
+            function frame(now) {
+                alpha += (
+                    (listening ? 1 : 0) - alpha
+                ) * 0.12;
+
+                ctx.clearRect(0, 0, W, H);
+
+                if (alpha > 0.01) {
+                    const v = values(now);
+
+                    ctx.globalAlpha = alpha;
+                    ctx.fillStyle = COLOR;
+
+                    for (let r = 0; r < ROWS; r++) {
+                        const y = MARGIN_Y + r * rowPitch;
+
+                        for (let side = 0; side < 2; side++) {
+                            const n = Math.max(
+                                0,
+                                Math.round(
+                                    v[side * ROWS + r] * MAX_DOTS
+                                )
+                            );
+
+                            for (let k = 0; k < n; k++) {
+                                const x = side === 0
+                                    ? EDGE + DOT_D / 2 + k * COL_PITCH
+                                    : W - EDGE - DOT_D / 2 - k * COL_PITCH;
+
+                                ctx.beginPath();
+                                ctx.arc(x, y, DOT_D / 2, 0, Math.PI * 2);
+                                ctx.fill();
+                            }
+                        }
+                    }
+
+                    ctx.globalAlpha = 1;
+                }
+
+                requestAnimationFrame(frame);
+            }
+
+            requestAnimationFrame(frame);
+
+            /* ---------- Pantalla completa ---------- */
+
+            const fitEl = document.getElementById('fit');
+
+            function fit() {
+                const scale = Math.min(
+                    innerWidth / W,
+                    innerHeight / H
+                );
+
+                stage.style.transform = `scale(${scale})`;
+                stage.style.transformOrigin = 'center center';
+            }
+
+            addEventListener('resize', fit);
+            fit();
+
+        })();
+    </script>
+</body>
+
+</html>

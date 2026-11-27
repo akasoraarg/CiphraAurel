@@ -1,0 +1,427 @@
+{
+    "activation": [
+        {
+            "id": "ACT_001",
+            "text": "Acá estoy",
+            "audio": "activation/audio01.mp3",
+            "enabled": true,
+            "type": "pre_recorded"
+        },
+        {
+            "id": "ACT_002",
+            "text": "Te escucho",
+            "audio": "activation/audio02.mp3",
+            "enabled": true,
+            "type": "pre_recorded"
+        },
+        {
+            "id": "ACT_003",
+            "text": "Decime",
+            "audio": "activation/audio03.mp3",
+            "enabled": true,
+            "type": "pre_recorded"
+        },
+        {
+            "id": "ACT_004",
+            "text": "A tu disposición",
+            "audio": "activation/audio04.mp3",
+            "enabled": true,
+            "type": "pre_recorded"
+        },
+        {
+            "id": "ACT_005",
+            "text": "Sí, ¿qué necesitás?",
+            "audio": "activation/audio05.mp3",
+            "enabled": true,
+            "type": "pre_recorded"
+        },
+        {
+            "id": "ACT_006",
+            "text": "Adelante",
+            "audio": "activation/audio06.mp3",
+            "enabled": true,
+            "type": "pre_recorded"
+        },
+        {
+            "id": "ACT_007",
+            "text": "Estoy escuchando",
+            "audio": "activation/audio07.mp3",
+            "enabled": true,
+            "type": "pre_recorded"
+        },
+        {
+            "id": "ACT_008",
+            "text": "Te escucho, adelante",
+            "audio": "activation/audio08.mp3",
+            "enabled": true,
+            "type": "pre_recorded"
+        },
+        {
+            "id": "ACT_009",
+            "text": "Presente",
+            "audio": "activation/audio09.mp3",
+            "enabled": true,
+            "type": "pre_recorded"
+        }
+    ],
+    "confirmations": [
+        {
+            "id": "CON_001",
+            "text": "Entendido",
+            "audio": "confirmations/audio01.mp3",
+            "enabled": true,
+            "type": "pre_recorded"
+        },
+        {
+            "id": "CON_002",
+            "text": "Perfectamente",
+            "audio": "confirmations/audio02.mp3",
+            "enabled": true,
+            "type": "pre_recorded"
+        },
+        {
+            "id": "CON_003",
+            "text": "De acuerdo",
+            "audio": "confirmations/audio03.mp3",
+            "enabled": true,
+            "type": "pre_recorded"
+        },
+        {
+            "id": "CON_004",
+            "text": "Así lo haré",
+            "audio": "confirmations/audio04.mp3",
+            "enabled": true,
+            "type": "pre_recorded"
+        },
+        {
+            "id": "CON_005",
+            "text": "Comprendido",
+            "audio": "confirmations/audio05.mp3",
+            "enabled": true,
+            "type": "pre_recorded"
+        },
+        {
+            "id": "CON_006",
+            "text": "Queda anotado",
+            "audio": "confirmations/audio06.mp3",
+            "enabled": true,
+            "type": "pre_recorded"
+        },
+        {
+            "id": "CON_007",
+            "text": "Lo tengo",
+            "audio": "confirmations/audio07.mp3",
+            "enabled": true,
+            "type": "pre_recorded"
+        },
+        {
+            "id": "CON_008",
+            "text": "Bien, me encargo",
+            "audio": "confirmations/audio08.mp3",
+            "enabled": true,
+            "type": "pre_recorded"
+        },
+        {
+            "id": "CON_009",
+            "text": "Recibido",
+            "audio": "confirmations/audio09.mp3",
+            "enabled": true,
+            "type": "pre_recorded"
+        },
+        {
+            "id": "CON_010",
+            "text": "Procedo",
+            "audio": "confirmations/audio10.mp3",
+            "enabled": true,
+            "type": "pre_recorded"
+        },
+        {
+            "id": "CON_011",
+            "text": "Por supuesto",
+            "audio": "confirmations/audio11.mp3",
+            "enabled": true,
+            "type": "pre_recorded"
+        },
+        {
+            "id": "CON_012",
+            "text": "Sin problema",
+            "audio": "confirmations/audio12.mp3",
+            "enabled": true,
+            "type": "pre_recorded"
+        },
+        {
+            "id": "CON_013",
+            "text": "Como prefieras",
+            "audio": "confirmations/audio13.mp3",
+            "enabled": true,
+            "type": "pre_recorded"
+        },
+        {
+            "id": "CON_014",
+            "text": "Aprobado",
+            "audio": "confirmations/audio14.mp3",
+            "enabled": true,
+            "type": "pre_recorded"
+        },
+        {
+            "id": "CON_015",
+            "text": "Confirmado",
+            "audio": "confirmations/audio15.mp3",
+            "enabled": true,
+            "type": "pre_recorded"
+        }
+    ],
+    "task_started": [
+        {
+            "id": "TSK_001",
+            "text": "Me pongo con eso",
+            "audio": "task_started/audio01.mp3",
+            "enabled": true,
+            "type": "pre_recorded"
+        },
+        {
+            "id": "TSK_002",
+            "text": "Ya me ocupo",
+            "audio": "task_started/audio02.mp3",
+            "enabled": true,
+            "type": "pre_recorded"
+        },
+        {
+            "id": "TSK_003",
+            "text": "Comenzando ahora",
+            "audio": "task_started/audio03.mp3",
+            "enabled": true,
+            "type": "pre_recorded"
+        },
+        {
+            "id": "TSK_004",
+            "text": "Dame un momento",
+            "audio": "task_started/audio04.mp3",
+            "enabled": true,
+            "type": "pre_recorded"
+        },
+        {
+            "id": "TSK_005",
+            "text": "Voy a encargarme",
+            "audio": "task_started/audio05.mp3",
+            "enabled": true,
+            "type": "pre_recorded"
+        },
+        {
+            "id": "TSK_006",
+            "text": "Enseguida",
+            "audio": "task_started/audio06.mp3",
+            "enabled": true,
+            "type": "pre_recorded"
+        },
+        {
+            "id": "TSK_007",
+            "text": "Estoy trabajando en ello",
+            "audio": "task_started/audio07.mp3",
+            "enabled": true,
+            "type": "pre_recorded"
+        },
+        {
+            "id": "TSK_008",
+            "text": "Dejame revisarlo",
+            "audio": "task_started/audio08.mp3",
+            "enabled": true,
+            "type": "pre_recorded"
+        },
+        {
+            "id": "TSK_009",
+            "text": "Manos a la obra",
+            "audio": "task_started/audio09.mp3",
+            "enabled": true,
+            "type": "pre_recorded"
+        },
+        {
+            "id": "TSK_010",
+            "text": "Comienzo ahora",
+            "audio": "task_started/audio10.mp3",
+            "enabled": true,
+            "type": "pre_recorded"
+        }
+    ],
+    "task_completed": [
+        {
+            "id": "TCD_001",
+            "text": "Listo",
+            "audio": "task_completed/audio01.mp3",
+            "enabled": true,
+            "type": "pre_recorded"
+        },
+        {
+            "id": "TCD_002",
+            "text": "Terminado",
+            "audio": "task_completed/audio02.mp3",
+            "enabled": true,
+            "type": "pre_recorded"
+        },
+        {
+            "id": "TCD_003",
+            "text": "Ya está",
+            "audio": "task_completed/audio03.mp3",
+            "enabled": true,
+            "type": "pre_recorded"
+        },
+        {
+            "id": "TCD_004",
+            "text": "Hecho",
+            "audio": "task_completed/audio04.mp3",
+            "enabled": true,
+            "type": "pre_recorded"
+        },
+        {
+            "id": "TCD_005",
+            "text": "Trabajo completado",
+            "audio": "task_completed/audio05.mp3",
+            "enabled": true,
+            "type": "pre_recorded"
+        }
+    ],
+    "errors": [
+        {
+            "id": "ERR_001",
+            "text": "Tuve un inconveniente",
+            "audio": "errors/audio01.mp3",
+            "enabled": true,
+            "type": "pre_recorded"
+        },
+        {
+            "id": "ERR_002",
+            "text": "No pude completar esa operación",
+            "audio": "errors/audio02.mp3",
+            "enabled": true,
+            "type": "pre_recorded"
+        },
+        {
+            "id": "ERR_003",
+            "text": "Encontré un problema",
+            "audio": "errors/audio03.mp3",
+            "enabled": true,
+            "type": "pre_recorded"
+        },
+        {
+            "id": "ERR_004",
+            "text": "Algo salió mal",
+            "audio": "errors/audio04.mp3",
+            "enabled": true,
+            "type": "pre_recorded"
+        },
+        {
+            "id": "ERR_005",
+            "text": "Necesito revisar algo",
+            "audio": "errors/audio05.mp3",
+            "enabled": true,
+            "type": "pre_recorded"
+        },
+        {
+            "id": "ERR_006",
+            "text": "La operación no pudo completarse",
+            "audio": "errors/audio06.mp3",
+            "enabled": true,
+            "type": "pre_recorded"
+        },
+        {
+            "id": "ERR_007",
+            "text": "Hay algo que requiere tu atención",
+            "audio": "errors/audio07.mp3",
+            "enabled": true,
+            "type": "pre_recorded"
+        },
+        {
+            "id": "ERR_008",
+            "text": "No pude establecer la conexión",
+            "audio": "errors/audio08.mp3",
+            "enabled": true,
+            "type": "pre_recorded"
+        },
+        {
+            "id": "ERR_009",
+            "text": "Necesito que intervengas",
+            "audio": "errors/audio09.mp3",
+            "enabled": true,
+            "type": "pre_recorded"
+        },
+        {
+            "id": "ERR_010",
+            "text": "Se produjo un error inesperado",
+            "audio": "errors/audio10.mp3",
+            "enabled": true,
+            "type": "pre_recorded"
+        }
+    ],
+    "farewell": [
+        {
+            "id": "FWL_001",
+            "text": "Hasta luego",
+            "audio": "farewell/audio01.mp3",
+            "enabled": true,
+            "type": "pre_recorded"
+        },
+        {
+            "id": "FWL_002",
+            "text": "Que tengas un buen día",
+            "audio": "farewell/audio02.mp3",
+            "enabled": true,
+            "type": "pre_recorded"
+        },
+        {
+            "id": "FWL_003",
+            "text": "Hasta la próxima",
+            "audio": "farewell/audio03.mp3",
+            "enabled": true,
+            "type": "pre_recorded"
+        },
+        {
+            "id": "FWL_004",
+            "text": "Que descanses",
+            "audio": "farewell/audio04.mp3",
+            "enabled": true,
+            "type": "pre_recorded"
+        },
+        {
+            "id": "FWL_005",
+            "text": "Nos vemos",
+            "audio": "farewell/audio05.mp3",
+            "enabled": true,
+            "type": "pre_recorded"
+        },
+        {
+            "id": "FWL_006",
+            "text": "A tu disposición",
+            "audio": "farewell/audio06.mp3",
+            "enabled": true,
+            "type": "pre_recorded"
+        },
+        {
+            "id": "FWL_007",
+            "text": "Fue todo por ahora",
+            "audio": "farewell/audio07.mp3",
+            "enabled": true,
+            "type": "pre_recorded"
+        },
+        {
+            "id": "FWL_008",
+            "text": "Que te vaya bien",
+            "audio": "farewell/audio08.mp3",
+            "enabled": true,
+            "type": "pre_recorded"
+        },
+        {
+            "id": "FWL_009",
+            "text": "Hasta entonces",
+            "audio": "farewell/audio09.mp3",
+            "enabled": true,
+            "type": "pre_recorded"
+        },
+        {
+            "id": "FWL_010",
+            "text": "Nos hablamos",
+            "audio": "farewell/audio20.mp3",
+            "enabled": true,
+            "type": "pre_recorded"
+        }
+    ]
+}

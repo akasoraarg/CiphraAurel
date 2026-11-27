@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <title>Aurel — Commander</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/modules.css">
+</head>
+
+<body>
+    <div id="fit">
+        <div id="stage">
+            <div class="commander-indicator">
+                <span class="pip"></span>
+                <span class="label">COMMANDER ACTIVE</span>
+            </div>
+
+            <!-- Reloj 7-segmentos + fecha (fuente de verdad visual IDLE / LISTENING) -->
+            <div id="group">
+                <div class="clock">
+                    <div class="digits" id="hh"></div>
+                    <div class="colon"><i></i><i></i></div>
+                    <div class="digits" id="mm"></div>
+                </div>
+                <div class="date" id="date"></div>
+            </div>
+
+            <canvas id="viz"></canvas>
+
+            <!-- Capa dinámica de Vistas y Widgets (800x480) -->
+            <div id="view-layer" aria-live="polite">
+                <header class="aurel-nav">
+                    <nav class="nav-tabs">
+                        <button class="nav-btn" data-view-btn="clock">RELOJ</button>
+                        <button class="nav-btn" data-view-btn="dashboard">DASHBOARD</button>
+                        <button class="nav-btn" data-view-btn="timer">TIMER</button>
+                        <button class="nav-btn" data-view-btn="alarms">ALARMAS</button>
+                        <button class="nav-btn" data-view-btn="pomodoro">POMODORO</button>
+                        <button class="nav-btn" data-view-btn="tasks">TAREAS</button>
+                        <button class="nav-btn" data-view-btn="weather">CLIMA</button>
+                    </nav>
+                    <div class="nav-right">
+                        <span class="mini-clock" id="nav-mini-clock">--:--</span>
+                        <button class="corner-pill" id="btn-mic-privacy">MIC OFF</button>
+                    </div>
+                </header>
+
+                <main id="view-content"></main>
+
+                <form class="cmd-bar" id="commander-cmd-form">
+                    <input type="text" placeholder='Escribí un comando para Commander (ej: "poné un temporizador de 10 minutos", "mostrame mis tareas")' autocomplete="off" />
+                    <button type="submit" class="btn-accent">ENVIAR</button>
+                </form>
+            </div>
+
+            <!-- Notificaciones, Alertas de Alarma/Timer y Modal de Privacidad -->
+            <div id="aurel-toast"></div>
+            <div id="aurel-alert-banner"></div>
+            <div id="privacy-modal"></div>
+        </div>
+    </div>
+
+    <!-- Core -->
+    <script src="js/core/event-bus.js"></script>
+    <script src="js/core/storage-service.js"></script>
+    <script src="js/core/state-manager.js"></script>
+
+    <!-- Domain Services -->
+    <script src="js/services/timer-service.js"></script>
+    <script src="js/services/alarm-service.js"></script>
+    <script src="js/services/pomodoro-service.js"></script>
+    <script src="js/services/task-service.js"></script>
+    <script src="js/services/weather-service.js"></script>
+    <script src="js/services/calendar-service.js"></script>
+
+    <!-- Audio & Voice -->
+    <script src="js/audio/audio-capture.js"></script>
+    <script src="js/audio/audio-analyzer.js"></script>
+    <script src="js/audio/voice-engine.js"></script>
+    <script src="js/audio/wake-word.js"></script>
+
+    <!-- Agent -->
+    <script src="js/agent/tool-registry.js"></script>
+    <script src="js/agent/agent-service.js"></script>
+
+    <!-- UI & Views -->
+    <script src="js/ui/ui-renderer.js"></script>
+    <script src="js/ui/views/dashboard-view.js"></script>
+    <script src="js/ui/views/timer-view.js"></script>
+    <script src="js/ui/views/alarm-view.js"></script>
+    <script src="js/ui/views/pomodoro-view.js"></script>
+    <script src="js/ui/views/tasks-view.js"></script>
+    <script src="js/ui/views/weather-view.js"></script>
+    <script src="js/ui/widget-manager.js"></script>
+
+    <!-- Bootstrap -->
+    <script src="js/app.js"></script>
+</body>
+
+</html>

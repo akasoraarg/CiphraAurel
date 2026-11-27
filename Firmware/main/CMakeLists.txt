@@ -1,0 +1,23 @@
+idf_component_register(
+    SRCS
+        "main.c"
+        "ui/ui_clock.c"
+        "ui/ui_visualizer.c"
+        "ui/ui_states.c"
+        "audio/audio_capture.c"
+        "audio/audio_analyzer.c"
+        "commander/commander_wake.c"
+        "commander/commander_session.c"
+    INCLUDE_DIRS
+        "."
+        "ui"
+        "audio"
+        "commander"
+    REQUIRES
+        lvgl
+        esp_lcd
+        esp_timer
+        driver
+        esp_adc
+        esp_sr
+)
