@@ -1,0 +1,56 @@
+# ============================================================
+#  CIPHRA AUREL — .gitignore
+# ============================================================
+
+# --- Entorno y secretos ---
+.env
+.env.local
+.env.*.local
+*.env
+
+# --- Config de entorno generada (nunca commitear) ---
+Interface/js/env.js
+
+# --- macOS ---
+.DS_Store
+**/.DS_Store
+._*
+.Spotlight-V100
+.Trashes
+
+# --- Backups generados por el editor ---
+*.bak
+*.orig
+
+# --- Python (Commander / VoiceEngine) ---
+__pycache__/
+*.py[cod]
+*.pyo
+.venv/
+venv/
+env/
+*.egg-info/
+dist/
+build/
+.Python
+
+# --- Node / npm (si se agrega en el futuro) ---
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+.pnp.*
+
+# --- Logs ---
+*.log
+logs/
+
+# --- IDEs ---
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# --- Archivos temporales del sistema ---
+Thumbs.db
+desktop.ini

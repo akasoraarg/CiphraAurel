@@ -273,21 +273,24 @@ const WidgetManager = (() => {
                     <input type="text" name="initials" placeholder="Iniciales" value="${AurelUtils.escapeHtml(profile.initials)}" maxlength="2" style="max-width:74px;text-align:center" />
                     <button type="submit" class="btn-ghost" style="max-width:120px">PERFIL</button>
                 </form>
-                <div class="card-title" style="margin-top:2px">IA / OLLAMA: ${AurelUtils.escapeHtml(agentStatus.label)}</div>
+                <div class="card-title" style="margin-top:2px">IA / COMMANDER: ${AurelUtils.escapeHtml(agentStatus.label)}</div>
                 <form id="llm-cfg-form" class="stack-form">
                     <div class="form-row">
-                        <select name="mode">
+                        <select name="mode" id="llm-mode-select">
                             <option value="mock-local" ${agentStatus.mode === 'mock-local' ? 'selected' : ''}>Modo Mock Local (sin IA)</option>
+                            <option value="gemini" ${agentStatus.mode === 'gemini' ? 'selected' : ''}>Gemini (Google AI Studio)</option>
                             <option value="ollama" ${agentStatus.mode === 'ollama' ? 'selected' : ''}>Ollama (Server Vercel / Remoto)</option>
                         </select>
-                        <input type="text" name="model" placeholder="Modelo (ej: qwen2.5:7b)" value="${AurelUtils.escapeHtml(agentStatus.model || 'qwen2.5:7b')}" />
+                        <input type="text" name="model" placeholder="Modelo (ej: gemini-2.0-flash)" value="${AurelUtils.escapeHtml(agentStatus.model || 'gemini-2.0-flash')}" />
+                    </div>
+                    <div class="form-row" id="llm-row-apikey">
+                        <input type="password" name="apiKey" placeholder="Gemini API Key (aistudio.google.com/app/apikey)" />
+                    </div>
+                    <div class="form-row" id="llm-row-endpoint" style="display:none">
+                        <input type="url" name="endpoint" placeholder="URL Server Ollama (ej: https://mi-ollama.vercel.app)" value="${AurelUtils.escapeHtml(agentStatus.endpoint || '')}" />
                     </div>
                     <div class="form-row">
-                        <input type="url" name="endpoint" placeholder="URL Server Vercel / Ollama (ej: https://mi-ollama.vercel.app)" value="${AurelUtils.escapeHtml(agentStatus.endpoint || '')}" />
-                    </div>
-                    <div class="form-row">
-                        <input type="password" name="apiKey" placeholder="Bearer Token opcional (si el server lo pide)" />
-                        <button type="button" class="btn-ghost" id="btn-test-ollama" style="max-width:110px">PROBAR</button>
+                        <button type="button" class="btn-ghost" id="btn-test-llm" style="max-width:110px">PROBAR</button>
                         <button type="submit" class="btn-accent" style="max-width:110px">GUARDAR</button>
                     </div>
                 </form>
@@ -331,39 +334,55 @@ const WidgetManager = (() => {
             }
             openPrivacyModal();
         });
-        privacyModalEl.querySelector('#btn-test-ollama')?.addEventListener('click', async () => {
+        // Show/hide rows depending on selected mode
+        const modeSelect = privacyModalEl.querySelector('#llm-mode-select');
+        const rowApiKey = privacyModalEl.querySelector('#llm-row-apikey');
+        const rowEndpoint = privacyModalEl.querySelector('#llm-row-endpoint');
+        function syncModeRows() {
+            const m = modeSelect?.value || 'mock-local';
+            if (rowApiKey) rowApiKey.style.display = (m === 'gemini') ? '' : 'none';
+            if (rowEndpoint) rowEndpoint.style.display = (m === 'ollama') ? '' : 'none';
+        }
+        // Set initial state based on saved config
+        if (modeSelect) {
+            syncModeRows();
+            modeSelect.addEventListener('change', syncModeRows);
+        }
+
+        privacyModalEl.querySelector('#btn-test-llm')?.addEventListener('click', async () => {
             const form = privacyModalEl.querySelector('#llm-cfg-form');
             if (!form) return;
             const fd = new FormData(form);
+            const mode = String(fd.get('mode') || 'mock-local');
             AgentService.updateConfig({
-                mode: 'ollama',
+                mode,
+                model: String(fd.get('model') || 'gemini-2.0-flash').trim(),
                 endpoint: String(fd.get('endpoint') || '').trim(),
-                model: String(fd.get('model') || 'qwen2.5:7b').trim(),
                 apiKey: String(fd.get('apiKey') || '').trim() || undefined
             });
-            showToast('Probando conexión con Ollama…');
+            showToast(`Probando conexión con ${mode === 'gemini' ? 'Gemini' : 'Ollama'}…`);
             try {
                 const res = await AgentService.testConnection();
                 showToast(res.message, 4500);
             } catch (err) {
-                showToast(`Error conexión Ollama: ${err.message}`, 4500);
+                showToast(`Error conexión: ${err.message}`, 4500);
             }
         });
         privacyModalEl.querySelector('#llm-cfg-form')?.addEventListener('submit', (e) => {
             e.preventDefault();
             const fd = new FormData(e.target);
             const mode = String(fd.get('mode') || 'mock-local');
+            const model = String(fd.get('model') || 'gemini-2.0-flash').trim();
             const endpoint = String(fd.get('endpoint') || '').trim();
-            const model = String(fd.get('model') || 'qwen2.5:7b').trim();
             const apiKey = String(fd.get('apiKey') || '').trim();
-            const nextCfg = {
-                mode: (mode === 'ollama' && endpoint) ? 'ollama' : 'mock-local',
-                endpoint,
-                model
-            };
+            const nextCfg = { mode, model, endpoint };
             if (apiKey) nextCfg.apiKey = apiKey;
+            // Fallback to mock-local if required fields are missing
+            if (mode === 'gemini' && !apiKey && !AgentService.getStatus().hasApiKey) nextCfg.mode = 'mock-local';
+            if (mode === 'ollama' && !endpoint) nextCfg.mode = 'mock-local';
             AgentService.updateConfig(nextCfg);
-            showToast(nextCfg.mode === 'ollama' ? `Ollama (${model}) configurado.` : 'Modo Mock Local activo.');
+            const labels = { gemini: `Gemini (${model})`, ollama: `Ollama (${model})`, 'mock-local': 'Modo Mock Local' };
+            showToast(`${labels[nextCfg.mode] || 'Modo Mock'} configurado.`);
             privacyModalEl.classList.remove('visible');
         });
     }

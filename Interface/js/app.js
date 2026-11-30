@@ -72,7 +72,8 @@
 
     function animationLoop(timestamp) {
         const assistantState = StateManager.getState();
-        const isListening = assistantState === 'listening' || assistantState === 'processing' || assistantState === 'speaking';
+        const commanderSpeaking = VoiceEngine.isSpeaking();
+        const isListening = assistantState === 'listening' || assistantState === 'processing' || assistantState === 'speaking' || commanderSpeaking;
 
         let spectrumValues = null;
         if (AudioCapture.isActive() && AudioAnalyzer.isAvailable()) {

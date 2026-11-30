@@ -2,6 +2,7 @@
  * CIPHRA AUREL — AGENT SERVICE (COMMANDER)
  * Supports:
  *   - 'mock-local': deterministic local Spanish parser (no external AI connected).
+ *   - 'gemini': Google Gemini API with native function calling.
  *   - 'ollama': Ollama server (e.g. hosted on Vercel proxy or remote/local URL)
  *     using native /api/chat or /v1/chat/completions with JSON-schema tool calling.
  * All tool calls are strictly validated and executed via ToolRegistry.
@@ -11,28 +12,43 @@ const AgentService = (() => {
     const CONFIG_KEY = 'agent_config';
 
     let config = {
-        mode: 'mock-local', // 'mock-local' | 'ollama'
-        endpoint: '',       // e.g. https://tu-ollama.vercel.app (or full /api/chat URL)
-        model: 'qwen2.5:7b',
-        apiKey: ''          // Optional Bearer token if Vercel endpoint is protected
+        mode: 'mock-local',       // 'mock-local' | 'gemini' | 'ollama'
+        endpoint: '',             // Ollama: e.g. https://tu-ollama.vercel.app
+        model: 'gemini-3-pro-preview', // Gemini model or Ollama model name
+        apiKey: ''               // Gemini API Key (or Ollama Bearer token)
     };
 
     function init() {
         ToolRegistry.initDefaultTools();
+
+        // 1. Cargar desde localStorage (settings guardados manualmente)
         const saved = StorageService.get(CONFIG_KEY, null);
         if (saved && typeof saved === 'object') {
             config = { ...config, ...saved };
         }
+
+        // 2. Si hay window.AUREL_ENV (inyectado por env.js), tiene prioridad sobre mock-local
+        //    pero no pisa una configuración guardada explícitamente por el usuario.
+        const env = window.AUREL_ENV || {};
+        if (env.GEMINI_API_KEY && config.mode === 'mock-local') {
+            config.mode     = 'gemini';
+            config.apiKey   = env.GEMINI_API_KEY;
+            config.model    = env.GEMINI_MODEL || config.model || 'gemini-2.0-flash';
+            console.info('[AgentService] Gemini cargado desde env.js →', config.model);
+        }
     }
 
     function getStatus() {
+        const geminiReady = config.mode === 'gemini' && Boolean(config.apiKey && config.model);
         const ollamaReady = config.mode === 'ollama' && Boolean(config.endpoint && config.model);
+        const llmConnected = geminiReady || ollamaReady;
+        let label = 'MODO LOCAL / MOCK (SIN IA CONECTADA)';
+        if (geminiReady) label = `GEMINI (${config.model})`;
+        else if (ollamaReady) label = `OLLAMA (${config.model})`;
         return {
-            mode: ollamaReady ? 'ollama' : 'mock-local',
-            llmConnected: ollamaReady,
-            label: ollamaReady
-                ? `OLLAMA (${config.model})`
-                : 'MODO LOCAL / MOCK (SIN IA CONECTADA)',
+            mode: geminiReady ? 'gemini' : (ollamaReady ? 'ollama' : 'mock-local'),
+            llmConnected,
+            label,
             endpoint: config.endpoint,
             model: config.model,
             hasApiKey: Boolean(config.apiKey)
@@ -294,6 +310,80 @@ const AgentService = (() => {
     }
 
     /**
+     * Calls Google Gemini API with native function calling (generateContent).
+     * Uses: https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent
+     */
+    async function runGemini(rawInput) {
+        const model = config.model || 'gemini-2.0-flash';
+        const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${config.apiKey}`;
+
+        const toolsPayload = ToolRegistry.listSchemas().map(t => ({
+            name: t.name,
+            description: t.description,
+            parameters: t.parameters
+        }));
+
+        const systemInstruction = [
+            'Sos COMMANDER, el asistente de escritorio AUREL. Hablás en español rioplatense.',
+            'Respondé de forma concisa y ejecutá siempre las herramientas necesarias para completar el pedido.',
+            'Si mostrás o modificás un módulo (timer, pomodoro, alarms, tasks, weather, dashboard, clock), llamá también a set_view para mostrarlo en pantalla.',
+            'Nunca expliques lo que vas a hacer, simplemente hacelo y confirmá brevemente.',
+            `Contexto actual: ${buildLiveContext()}`
+        ].join('\n');
+
+        const body = {
+            system_instruction: { parts: [{ text: systemInstruction }] },
+            contents: [{ role: 'user', parts: [{ text: rawInput }] }],
+            tools: [{ function_declarations: toolsPayload }],
+            tool_config: { function_calling_config: { mode: 'AUTO' } },
+            generation_config: { temperature: 0.3, max_output_tokens: 512 }
+        };
+
+        const res = await fetch(url, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(body)
+        });
+
+        if (!res.ok) {
+            const errText = await res.text().catch(() => '');
+            throw new Error(`Gemini HTTP ${res.status}: ${errText.slice(0, 120)}`);
+        }
+
+        const json = await res.json();
+        const candidate = json.candidates?.[0];
+        const parts = candidate?.content?.parts || [];
+
+        // Execute all function calls returned by Gemini
+        const actions = [];
+        let replyText = '';
+
+        for (const part of parts) {
+            if (part.functionCall) {
+                const fnName = part.functionCall.name;
+                const fnArgs = part.functionCall.args || {};
+                actions.push(await ToolRegistry.execute(fnName, fnArgs));
+            } else if (part.text) {
+                replyText += part.text;
+            }
+        }
+
+        // If Gemini only called functions (no text), generate a brief confirmation
+        if (!replyText && actions.length > 0) {
+            replyText = actions.some(a => !a.ok) ? 'Tuve un problema al ejecutar esa acción.' : 'Listo.';
+        }
+        if (!replyText) replyText = 'No recibí respuesta de Gemini.';
+
+        const hasAction = actions.some(a => a.ok && a.tool !== 'get_datetime');
+        return {
+            mode: 'gemini',
+            voiceCategory: actions.some(a => !a.ok) ? 'errors' : (hasAction ? 'task_completed' : 'confirmations'),
+            reply: replyText.trim(),
+            actions
+        };
+    }
+
+    /**
      * Calls Ollama server (Vercel proxy or remote/local Ollama) with JSON-schema tools.
      * Supports both native `/api/chat` and OpenAI-compatible `/v1/chat/completions`.
      */
@@ -363,8 +453,30 @@ const AgentService = (() => {
     async function testConnection() {
         const status = getStatus();
         if (!status.llmConnected) {
-            return { ok: false, message: 'Configurá la URL de Ollama (Vercel) y el modelo.' };
+            return { ok: false, message: 'Configurá el modo IA (Gemini o Ollama) y sus datos.' };
         }
+
+        if (status.mode === 'gemini') {
+            const model = config.model || 'gemini-2.0-flash';
+            const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${config.apiKey}`;
+            const res = await fetch(url, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    contents: [{ role: 'user', parts: [{ text: 'Respondé solo OK.' }] }],
+                    generation_config: { max_output_tokens: 10 }
+                })
+            });
+            if (!res.ok) {
+                const t = await res.text().catch(() => '');
+                throw new Error(`HTTP ${res.status}: ${t.slice(0, 80)}`);
+            }
+            const json = await res.json();
+            const text = json.candidates?.[0]?.content?.parts?.[0]?.text || 'OK';
+            return { ok: true, message: `Conectado a ${model}: ${text.trim().slice(0, 40)}` };
+        }
+
+        // Ollama test
         const url = resolveOllamaUrl(config.endpoint);
         const headers = { 'Content-Type': 'application/json' };
         if (config.apiKey) headers.Authorization = `Bearer ${config.apiKey}`;
@@ -392,9 +504,11 @@ const AgentService = (() => {
 
         try {
             const status = getStatus();
-            const result = status.llmConnected
-                ? await runOllama(text)
-                : await runMockLocal(text);
+            const result = status.mode === 'gemini'
+                ? await runGemini(text)
+                : status.llmConnected
+                    ? await runOllama(text)
+                    : await runMockLocal(text);
 
             EventBus.emit('agent:response', result);
             return result;
@@ -402,7 +516,7 @@ const AgentService = (() => {
             const errResult = {
                 mode: getStatus().mode,
                 voiceCategory: 'errors',
-                reply: `Error Ollama: ${err.message}`,
+                reply: `Error IA: ${err.message}`,
                 actions: []
             };
             EventBus.emit('agent:response', errResult);
